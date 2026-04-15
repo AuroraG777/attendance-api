@@ -252,7 +252,7 @@
 <!-- Tabs -->
 <div class="tabs">
   <div class="tab active" onclick="switchTab('attendance', this)">Asistencias del día</div>
-  <div class="tab" onclick="switchTab('users', this)">Empleados</div>
+  <div class="tab" onclick="switchTab('users', this)">Asistentes</div>
 </div>
 
 <main>
@@ -286,18 +286,18 @@
 
   </div>
 
-  <!-- ─── Tab: Empleados ─── -->
+  <!-- ─── Tab: Asistentes ─── -->
   <div class="tab-content" id="tab-users">
 
     <div class="card">
       <div class="card-header">
         <div>
-          <h2>Empleados registrados</h2>
+          <h2>Asistentes registrados</h2>
           <div class="card-sub" id="usersCount"></div>
         </div>
         <button class="add-btn" onclick="openModal()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-          Nuevo empleado
+          Nuevo asistente
         </button>
       </div>
       <div id="usersTable"><div class="empty"><span style="font-size:18px">⏳</span></div></div>
@@ -307,10 +307,10 @@
 
 </main>
 
-<!-- ─── Modal: Nuevo empleado ─── -->
+<!-- ─── Modal: Nuevo asistente ─── -->
 <div class="overlay" id="overlay" onclick="closeModalOutside(event)">
   <div class="modal">
-    <h2>Nueva empleada</h2>
+    <h2>Nuevo asistente</h2>
     <p>Ingresa el nombre tal como aparecerá en la lista de marcación del QR.</p>
 
     <div class="field">
@@ -322,7 +322,7 @@
 
     <div class="modal-footer">
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-save" id="saveBtn" onclick="createUser()">Agregar empleada</button>
+      <button class="btn-save" id="saveBtn" onclick="createUser()">Agregar asistente</button>
     </div>
   </div>
 </div>
@@ -408,12 +408,12 @@
     }).join('');
 
     el.innerHTML = `<table>
-      <thead><tr><th>Empleado</th><th>Usuario</th><th>Tipo</th><th>Hora</th></tr></thead>
+      <thead><tr><th>Asistente</th><th>Usuario</th><th>Tipo</th><th>Hora</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
   }
 
-  // ── Empleados ─────────────────────────────────────────
+  // ── Asistentes ─────────────────────────────────────────
   let allUsers = [];
 
   async function loadUsers() {
@@ -433,7 +433,7 @@
 
     const el = document.getElementById('usersTable');
     if (!users.length) {
-      el.innerHTML = '<div class="empty"><div class="empty-icon">👤</div>Sin empleados registrados</div>';
+      el.innerHTML = '<div class="empty"><div class="empty-icon">👤</div>Sin asistentes registrados</div>';
       return;
     }
 
@@ -441,7 +441,7 @@
       const initials = u.fullName.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
       const roleBadge = u.role === 'ADMIN'
         ? '<span class="badge badge-admin">Admin</span>'
-        : '<span class="badge badge-emp">Empleado</span>';
+        : '<span class="badge badge-emp">Asistente</span>';
       const activeBadge = u.active
         ? '<span class="badge badge-active">Activo</span>'
         : '<span class="badge badge-off">Inactivo</span>';
@@ -486,7 +486,7 @@
     document.getElementById('mName').value = '';
     document.getElementById('modalError').style.display = 'none';
     document.getElementById('saveBtn').disabled = false;
-    document.getElementById('saveBtn').textContent = 'Agregar empleada';
+    document.getElementById('saveBtn').textContent = 'Agregar asistente';
     document.getElementById('overlay').classList.add('open');
     document.getElementById('mName').focus();
   }
@@ -507,7 +507,7 @@
     const fullName = document.getElementById('mName').value.trim();
 
     if (!fullName || fullName.length < 2) {
-      errDiv.textContent = 'Ingresa el nombre completo de la empleada.';
+      errDiv.textContent = 'Ingresa el nombre completo del asistente.';
       errDiv.style.display = 'block';
       return;
     }
@@ -524,7 +524,7 @@
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || 'Error al agregar empleada');
+        throw new Error(data.message || 'Error al agregar asistente');
       }
 
       closeModal();
@@ -535,7 +535,7 @@
       errDiv.textContent = err.message;
       errDiv.style.display = 'block';
       btn.disabled = false;
-      btn.textContent = 'Agregar empleada';
+      btn.textContent = 'Agregar asistente';
     }
   }
 

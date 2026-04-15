@@ -219,7 +219,7 @@
 
     <!-- Sin empleadas configuradas -->
     <div class="no-employees" id="noEmployeesMsg" style="display:none">
-      <p>No hay empleadas registradas aún.<br>El administrador debe agregar empleadas desde el panel admin.</p>
+      <p>No hay asistentes registrados aún.<br>El administrador debe agregar asistentes desde el panel admin.</p>
     </div>
 
     <!-- Dropdown -->
@@ -296,13 +296,13 @@
       });
 
       // Restaurar selección previa del mismo dispositivo
-      const saved = localStorage.getItem('registro_empleada');
+      const saved = localStorage.getItem('registro_asistente');
       if (saved && list.some(e => e.fullName === saved)) {
         sel.value = saved;
       }
 
       sel.addEventListener('change', () => {
-        localStorage.setItem('registro_empleada', sel.value);
+        localStorage.setItem('registro_asistente', sel.value);
         updateButtons();
       });
 
