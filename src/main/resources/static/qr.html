@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR — Marcar Asistencia</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(160deg, #0f2444 0%, #1a3a6b 60%, #2563eb 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      padding: 32px 16px;
+      gap: 0;
+    }
+
+    .top-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      opacity: .55;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -.5px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      opacity: .65;
+      margin-bottom: 36px;
+      font-weight: 400;
+    }
+
+    /* Instrucciones */
+    .steps {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .step {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 22px; height: 22px;
+      background: #2563eb;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* QR box */
+    .qr-wrap {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.4);
+      margin-bottom: 28px;
+      position: relative;
+    }
+    #qrcode canvas, #qrcode img { display: block; }
+
+    /* Corner marks */
+    .qr-wrap::before, .qr-wrap::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: #2563eb;
+      border-style: solid;
+    }
+    .qr-wrap::before { top: 8px; left: 8px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+    .qr-wrap::after  { bottom: 8px; right: 8px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+    .loading-qr {
+      width: 260px; height: 260px;
+      display: flex; align-items: center; justify-content: center;
+      color: #94a3b8; font-size: 14px;
+    }
+
+    /* Timer */
+    .timer-section { margin-bottom: 20px; }
+    .timer-bar-wrap {
+      width: 260px; height: 5px;
+      background: rgba(255,255,255,.15);
+      border-radius: 3px; overflow: hidden;
+      margin: 0 auto 8px;
+    }
+    .timer-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #4ade80, #22d3ee);
+      border-radius: 3px;
+      transition: width 1s linear;
+    }
+    .timer-text { font-size: 13px; opacity: .5; }
+
+    /* Clock */
+    .clock {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-top: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    .clock-date {
+      font-size: 15px;
+      opacity: .55;
+      margin-top: 4px;
+      text-transform: capitalize;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-label">Sistema de Asistencia</div>
+  <h1>Marcar con QR</h1>
+  <p class="subtitle">Escanea el código con la cámara de tu celular</p>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div>Apunta la cámara al QR</div>
+    <div class="step"><div class="step-num">2</div>Ingresa tu nombre</div>
+    <div class="step"><div class="step-num">3</div>Toca Entrada o Salida</div>
+  </div>
+
+  <div class="qr-wrap">
+    <div id="qrcode"><div class="loading-qr">Cargando...</div></div>
+  </div>
+
+  <div class="timer-section">
+    <div class="timer-bar-wrap">
+      <div class="timer-bar" id="timerBar" style="width:100%"></div>
+    </div>
+    <div class="timer-text" id="timerText">QR se renueva en 1:00</div>
+  </div>
+
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="clock-date" id="clockDate"></div>
+
+<script>
+  const ROTATE_EVERY = 60;
+  let secondsLeft = ROTATE_EVERY;
+
+  // Reloj
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('clockDate').textContent =
+      now.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // QR — codifica la URL completa para que el celular abra marcar.html
+  async function fetchAndRender() {
+    try {
+      const res = await fetch('/api/qr/current');
+      const { token } = await res.json();
+      // URL que se abre al escanear el QR
+      const markUrl = window.location.origin + '/registro?codigo=' + token;
+      renderQr(markUrl);
+    } catch (e) {
+      document.getElementById('qrcode').innerHTML =
+        '<div class="loading-qr">Sin conexión al servidor</div>';
+    }
+  }
+
+  function renderQr(url) {
+    const el = document.getElementById('qrcode');
+    el.innerHTML = '';
+    new QRCode(el, {
+      text: url,
+      width: 260,
+      height: 260,
+      colorDark: '#0f2444',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  function tick() {
+    secondsLeft--;
+    if (secondsLeft <= 0) {
+      secondsLeft = ROTATE_EVERY;
+      fetchAndRender();
+    }
+    const pct = (secondsLeft / ROTATE_EVERY) * 100;
+    document.getElementById('timerBar').style.width = pct + '%';
+    const m = Math.floor(secondsLeft / 60);
+    const s = String(secondsLeft % 60).padStart(2, '0');
+    document.getElementById('timerText').textContent = `QR se renueva en ${m}:${s}`;
+  }
+
+  fetchAndRender();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn compile:*)",
+      "Bash(mvn --version)",
+      "Bash(mvn clean:*)",
+      "Bash(mvn package:*)",
+      "Bash(mvn spring-boot:run)"
+    ]
+  }
+}

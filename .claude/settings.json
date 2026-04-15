@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker-compose up:*)",
+      "Bash(docker exec:*)",
+      "Bash(break)",
+      "Bash(lsof -ti:8080)",
+      "Bash(xargs kill:*)",
+      "Bash(curl -sv http://localhost:8080/api/qr/current)",
+      "Bash(curl -s http://localhost:8080/)",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"maria.garcia\",\"password\":\"empleado123\"}')",
+      "Read(//Users/auroragonzalez/.m2/repository/org/projectlombok/lombok/**)",
+      "Bash(curl -s -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"admin\",\"password\":\"admin123\"}')",
+      "Bash(docker-compose -f /Users/auroragonzalez/Downloads/attendance-api/docker-compose.yml up -d postgres)",
+      "Read(//private/tmp/**)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/index.html)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/employee.html)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/admin.html)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/qr.html)",
+      "Bash(break grep:*)",
+      "Bash(break done:*)",
+      "Bash(curl -s http://localhost:8080/api/qr/current)"
+    ],
+    "additionalDirectories": [
+      "/private/tmp"
+    ]
+  }
+}

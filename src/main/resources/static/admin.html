@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistencia — Admin</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #1e293b;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1e3a5f;
+      color: white;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { font-size: 16px; font-weight: 600; }
+    header p  { font-size: 12px; opacity: .7; margin-top: 2px; }
+    .hbtns { display: flex; gap: 8px; align-items: center; }
+    .hbtn {
+      border: none; padding: 7px 14px; border-radius: 6px;
+      font-size: 13px; cursor: pointer; font-weight: 500;
+    }
+    .hbtn-outline { background: rgba(255,255,255,.15); color: white; }
+    .hbtn-outline:hover { background: rgba(255,255,255,.25); }
+    .hbtn-primary { background: #2563eb; color: white; }
+    .hbtn-primary:hover { background: #1d4ed8; }
+
+    /* ── Tabs ── */
+    .tabs {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      padding: 0 24px;
+    }
+    .tab {
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+    .tab:hover { color: #1e293b; }
+    .tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+
+    /* ── Main ── */
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+    /* ── Stats ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat { background: white; border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+    .stat-val { font-size: 30px; font-weight: 700; }
+    .stat-lbl { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .c-blue   { color: #2563eb; }
+    .c-green  { color: #16a34a; }
+    .c-orange { color: #d97706; }
+    .c-slate  { color: #64748b; }
+
+    /* ── Card ── */
+    .card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,.07);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-header h2 { font-size: 15px; font-weight: 600; }
+    .card-sub { font-size: 13px; color: #64748b; }
+
+    /* ── Table ── */
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; padding: 10px 20px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; color: #94a3b8;
+      background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+    }
+    tbody tr { border-bottom: 1px solid #f8fafc; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: 12px 20px; font-size: 14px; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+    .badge-in     { background: #dcfce7; color: #15803d; }
+    .badge-out    { background: #fee2e2; color: #b91c1c; }
+    .badge-active { background: #dcfce7; color: #15803d; }
+    .badge-off    { background: #f1f5f9; color: #94a3b8;  }
+    .badge-admin  { background: #eff6ff; color: #2563eb;  }
+    .badge-emp    { background: #f5f3ff; color: #7c3aed;  }
+
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #2563eb; color: white;
+      font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-right: 10px; vertical-align: middle; flex-shrink: 0;
+    }
+    .avatar.inactive { background: #94a3b8; }
+
+    .empty { padding: 48px; text-align: center; color: #94a3b8; font-size: 14px; }
+    .empty-icon { font-size: 32px; margin-bottom: 10px; }
+
+    /* ── Action btn in table ── */
+    .tbtn {
+      border: none; padding: 5px 12px; border-radius: 6px;
+      font-size: 12px; cursor: pointer; font-weight: 500;
+    }
+    .tbtn-red   { background: #fee2e2; color: #b91c1c; }
+    .tbtn-green { background: #dcfce7; color: #15803d; }
+    .tbtn-red:hover   { background: #fca5a5; }
+    .tbtn-green:hover { background: #86efac; }
+
+    /* ── QR Link ── */
+    .qr-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; background: #eff6ff; color: #2563eb;
+      border-radius: 8px; font-size: 13px; font-weight: 500;
+      text-decoration: none; border: 1px solid #bfdbfe;
+    }
+    .qr-link:hover { background: #dbeafe; }
+
+    /* ── Add user button ── */
+    .add-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; background: #2563eb; color: white;
+      border: none; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer;
+    }
+    .add-btn:hover { background: #1d4ed8; }
+
+    /* ── Modal ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200; padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: white; border-radius: 16px;
+      padding: 32px; width: 100%; max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+      animation: pop .2s ease;
+    }
+    @keyframes pop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .modal p  { font-size: 13px; color: #64748b; margin-bottom: 24px; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .field input {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #e2e8f0; border-radius: 8px;
+      font-size: 14px; color: #1e293b; outline: none;
+      transition: border-color .15s;
+    }
+    .field input:focus { border-color: #2563eb; }
+    .field small { font-size: 11px; color: #94a3b8; margin-top: 4px; display: block; }
+
+    .modal-footer { display: flex; gap: 10px; margin-top: 24px; }
+    .btn-cancel {
+      flex: 1; padding: 11px; border: 1.5px solid #e2e8f0;
+      background: white; border-radius: 8px; font-size: 14px;
+      cursor: pointer; color: #374151; font-weight: 500;
+    }
+    .btn-cancel:hover { background: #f8fafc; }
+    .btn-save {
+      flex: 2; padding: 11px; background: #2563eb;
+      border: none; border-radius: 8px; color: white;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-save:hover { background: #1d4ed8; }
+    .btn-save:disabled { background: #93c5fd; cursor: not-allowed; }
+
+    .modal-error {
+      background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+      padding: 10px 14px; border-radius: 8px; font-size: 13px;
+      margin-top: 12px; display: none;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b; color: white;
+      padding: 12px 24px; border-radius: 10px;
+      font-size: 14px; font-weight: 500; z-index: 300;
+      transition: transform .25s; white-space: nowrap;
+    }
+    .toast.show  { transform: translateX(-50%) translateY(0); }
+    .toast.green { background: #15803d; }
+    .toast.red   { background: #b91c1c; }
+
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin .6s linear infinite; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Tabs content ── */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="headerName">Administrador</h1>
+    <p>Panel de administración</p>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn hbtn-outline" onclick="logout()">Cerrar sesión</button>
+  </div>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('attendance', this)">Asistencias del día</div>
+  <div class="tab" onclick="switchTab('users', this)">Empleados</div>
+</div>
+
+<main>
+
+  <!-- ─── Tab: Asistencias ─── -->
+  <div class="tab-content active" id="tab-attendance">
+
+    <div class="stats">
+      <div class="stat"><div class="stat-val c-blue"  id="sTotal">—</div><div class="stat-lbl">Marcaciones</div></div>
+      <div class="stat"><div class="stat-val c-green" id="sIn">—</div><div class="stat-lbl">Entradas</div></div>
+      <div class="stat"><div class="stat-val c-orange"id="sOut">—</div><div class="stat-lbl">Salidas</div></div>
+      <div class="stat"><div class="stat-val c-slate" id="sPresent">—</div><div class="stat-lbl">Presentes</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Marcaciones de hoy</h2>
+          <div class="card-sub" id="attDate"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="hbtn hbtn-primary" id="refreshBtn" onclick="loadAttendance()">↻ Actualizar</button>
+          <a href="/qr.html" target="_blank" class="qr-link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm11-2h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm2 0h2v2h-2z"/></svg>
+            Ver QR
+          </a>
+        </div>
+      </div>
+      <div id="attTable"><div class="empty"><span style="font-size:18px">⏳</span></div></div>
+    </div>
+
+  </div>
+
+  <!-- ─── Tab: Empleados ─── -->
+  <div class="tab-content" id="tab-users">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Empleados registrados</h2>
+          <div class="card-sub" id="usersCount"></div>
+        </div>
+        <button class="add-btn" onclick="openModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          Nuevo empleado
+        </button>
+      </div>
+      <div id="usersTable"><div class="empty"><span style="font-size:18px">⏳</span></div></div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ─── Modal: Nuevo empleado ─── -->
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h2>Nueva empleada</h2>
+    <p>Ingresa el nombre tal como aparecerá en la lista de marcación del QR.</p>
+
+    <div class="field">
+      <label>Nombre completo</label>
+      <input id="mName" type="text" placeholder="ej. María González" autocomplete="off">
+    </div>
+
+    <div class="modal-error" id="modalError"></div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" id="saveBtn" onclick="createUser()">Agregar empleada</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Auth ──────────────────────────────────────────────
+  const user = JSON.parse(localStorage.getItem('attendance_user') || 'null');
+  if (!user || user.role !== 'ADMIN') { window.location.href = '/index.html'; }
+  document.getElementById('headerName').textContent = user.fullName;
+
+  function logout() {
+    localStorage.removeItem('attendance_user');
+    window.location.href = '/index.html';
+  }
+
+  function auth() {
+    return { 'Authorization': 'Bearer ' + user.token, 'Content-Type': 'application/json' };
+  }
+
+  // ── Tabs ─────────────────────────────────────────────
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+    if (name === 'users') loadUsers();
+  }
+
+  // ── Asistencias ───────────────────────────────────────
+  document.getElementById('attDate').textContent =
+    new Date().toLocaleDateString('es-CL', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  async function loadAttendance() {
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+
+    try {
+      const res = await fetch('/api/admin/attendance/today', { headers: auth() });
+      if (res.status === 401) { logout(); return; }
+      const records = await res.json();
+      renderAttendance(records);
+      renderStats(records);
+    } catch (e) {
+      document.getElementById('attTable').innerHTML = '<div class="empty">Error al cargar datos</div>';
+    } finally {
+      btn.disabled = false; btn.textContent = '↻ Actualizar';
+    }
+  }
+
+  function renderStats(records) {
+    const ins  = records.filter(r => r.type === 'CHECK_IN').length;
+    const outs = records.filter(r => r.type === 'CHECK_OUT').length;
+    // Presentes = marcaron entrada pero no salida
+    const names = new Set(records.filter(r => r.type === 'CHECK_IN').map(r => r.username));
+    records.filter(r => r.type === 'CHECK_OUT').forEach(r => names.delete(r.username));
+
+    document.getElementById('sTotal').textContent   = records.length;
+    document.getElementById('sIn').textContent      = ins;
+    document.getElementById('sOut').textContent     = outs;
+    document.getElementById('sPresent').textContent = names.size;
+  }
+
+  function renderAttendance(records) {
+    const el = document.getElementById('attTable');
+    if (!records.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div>Sin marcaciones hoy</div>';
+      return;
+    }
+    const rows = records.map(r => {
+      const hora = new Date(r.recordedAt)
+        .toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+      const initials = r.fullName.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+      const isIn = r.type === 'CHECK_IN';
+      return `<tr>
+        <td><span class="avatar">${initials}</span><strong>${r.fullName}</strong></td>
+        <td style="color:#64748b;font-size:13px">${r.username}</td>
+        <td><span class="badge ${isIn ? 'badge-in' : 'badge-out'}">${isIn ? 'Entrada' : 'Salida'}</span></td>
+        <td style="font-weight:600">${hora}</td>
+      </tr>`;
+    }).join('');
+
+    el.innerHTML = `<table>
+      <thead><tr><th>Empleado</th><th>Usuario</th><th>Tipo</th><th>Hora</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  }
+
+  // ── Empleados ─────────────────────────────────────────
+  let allUsers = [];
+
+  async function loadUsers() {
+    try {
+      const res = await fetch('/api/admin/users', { headers: auth() });
+      if (res.status === 401) { logout(); return; }
+      allUsers = await res.json();
+      renderUsers(allUsers);
+    } catch (e) {
+      document.getElementById('usersTable').innerHTML = '<div class="empty">Error al cargar usuarios</div>';
+    }
+  }
+
+  function renderUsers(users) {
+    document.getElementById('usersCount').textContent =
+      users.length + ' usuario' + (users.length !== 1 ? 's' : '');
+
+    const el = document.getElementById('usersTable');
+    if (!users.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">👤</div>Sin empleados registrados</div>';
+      return;
+    }
+
+    const rows = users.map(u => {
+      const initials = u.fullName.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+      const roleBadge = u.role === 'ADMIN'
+        ? '<span class="badge badge-admin">Admin</span>'
+        : '<span class="badge badge-emp">Empleado</span>';
+      const activeBadge = u.active
+        ? '<span class="badge badge-active">Activo</span>'
+        : '<span class="badge badge-off">Inactivo</span>';
+      const toggleBtn = u.role !== 'ADMIN'
+        ? `<button class="tbtn ${u.active ? 'tbtn-red' : 'tbtn-green'}"
+             onclick="toggleUser('${u.id}', this)">
+             ${u.active ? 'Desactivar' : 'Activar'}
+           </button>`
+        : '';
+      return `<tr>
+        <td><span class="avatar ${u.active ? '' : 'inactive'}">${initials}</span><strong>${u.fullName}</strong></td>
+        <td style="color:#64748b;font-size:13px">${u.username}</td>
+        <td>${roleBadge}</td>
+        <td>${activeBadge}</td>
+        <td>${toggleBtn}</td>
+      </tr>`;
+    }).join('');
+
+    el.innerHTML = `<table>
+      <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  }
+
+  async function toggleUser(id, btn) {
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/users/' + id + '/toggle', {
+        method: 'PUT', headers: auth()
+      });
+      if (!res.ok) throw new Error();
+      showToast('Estado actualizado', 'green');
+      await loadUsers();
+    } catch (e) {
+      showToast('Error al actualizar', 'red');
+      btn.disabled = false;
+    }
+  }
+
+  // ── Modal ─────────────────────────────────────────────
+  function openModal() {
+    document.getElementById('mName').value = '';
+    document.getElementById('modalError').style.display = 'none';
+    document.getElementById('saveBtn').disabled = false;
+    document.getElementById('saveBtn').textContent = 'Agregar empleada';
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('mName').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  }
+
+  async function createUser() {
+    const errDiv = document.getElementById('modalError');
+    const btn    = document.getElementById('saveBtn');
+    errDiv.style.display = 'none';
+
+    const fullName = document.getElementById('mName').value.trim();
+
+    if (!fullName || fullName.length < 2) {
+      errDiv.textContent = 'Ingresa el nombre completo de la empleada.';
+      errDiv.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Agregando...';
+
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: auth(),
+        body: JSON.stringify({ fullName })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || 'Error al agregar empleada');
+      }
+
+      closeModal();
+      showToast('"' + data.fullName + '" agregada correctamente', 'green');
+      await loadUsers();
+
+    } catch (err) {
+      errDiv.textContent = err.message;
+      errDiv.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Agregar empleada';
+    }
+  }
+
+  // ── Toast ─────────────────────────────────────────────
+  function showToast(msg, color) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (color || '');
+    setTimeout(() => { t.className = 'toast'; }, 3000);
+  }
+
+  // ── Init ──────────────────────────────────────────────
+  loadAttendance();
+  setInterval(loadAttendance, 30000);
+</script>
+</body>
+</html>

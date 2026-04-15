@@ -1,0 +1,45 @@
+spring:
+  datasource:
+    url:             jdbc:postgresql://localhost:5432/attendance_db
+    username:        attendance_user
+    password:        attendance_pass
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate        # Flyway maneja el esquema; Hibernate solo valida
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled:   true
+    locations: classpath:db/migration
+
+# ─── Configuración JWT propia de la app ─────────────────────────
+app:
+  jwt:
+    # IMPORTANTE: cambiar en producción. Mínimo 32 caracteres para HMAC-SHA256.
+    secret:         mi_clave_super_secreta_para_jwt_minimo_32_chars
+    expiration-ms:  86400000   # 24 horas en milisegundos
+
+  # Hora de inicio del turno para calcular atrasos (se puede mover a app_config)
+  shift:
+    hour:   8
+    minute: 0
+
+server:
+  port: 8080
+
+# Habilitar CORS para el frontend en desarrollo
+spring.mvc.cors:
+  allowed-origins: "*"
+  allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+  allowed-headers: "*"
+
+logging:
+  level:
+    com.cafeteria: DEBUG
+    org.springframework.security: DEBUG   # quitar en producción

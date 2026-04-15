@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistencia — Empleado</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #1e293b;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1e3a5f;
+      color: white;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    header h1 { font-size: 16px; font-weight: 600; }
+    header p  { font-size: 12px; opacity: .7; margin-top: 2px; }
+    .logout-btn {
+      background: rgba(255,255,255,.15);
+      border: none;
+      color: white;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,.25); }
+
+    /* ── Main ── */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* ── Clock ── */
+    .clock-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+    .clock-time {
+      font-size: 42px;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: -1px;
+    }
+    .clock-date { font-size: 14px; color: #64748b; margin-top: 4px; }
+
+    /* ── Status badge ── */
+    .status-card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+    .status-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot.none    { background: #94a3b8; }
+    .status-dot.in      { background: #22c55e; animation: pulse 1.5s infinite; }
+    .status-dot.out     { background: #64748b; }
+    .status-text { font-size: 14px; font-weight: 500; }
+    .status-sub  { font-size: 12px; color: #64748b; }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.4); }
+      50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+    }
+
+    /* ── Action buttons ── */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .action-btn {
+      padding: 20px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-btn svg { width: 28px; height: 28px; }
+    .action-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .btn-checkin  { background: #dcfce7; color: #15803d; }
+    .btn-checkin:not(:disabled):hover  { background: #22c55e; color: white; }
+    .btn-checkout { background: #fee2e2; color: #b91c1c; }
+    .btn-checkout:not(:disabled):hover { background: #ef4444; color: white; }
+
+    /* ── GPS indicator ── */
+    .gps-bar {
+      background: white;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+    .gps-bar svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .gps-ok   { color: #15803d; }
+    .gps-wait { color: #d97706; }
+    .gps-err  { color: #b91c1c; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform .3s ease;
+      z-index: 1000;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show  { transform: translateX(-50%) translateY(0); }
+    .toast.green { background: #15803d; }
+    .toast.red   { background: #b91c1c; }
+
+    /* ── Records ── */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .records-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+    .record-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 12px;
+    }
+    .record-row:last-child { border-bottom: none; }
+    .record-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-in  { background: #dcfce7; color: #15803d; }
+    .badge-out { background: #fee2e2; color: #b91c1c; }
+    .record-time { font-size: 15px; font-weight: 600; }
+    .record-sub  { font-size: 12px; color: #64748b; }
+    .empty-state {
+      padding: 32px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(0,0,0,.1);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="headerName">Empleado</h1>
+    <p>Panel de asistencia</p>
+  </div>
+  <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+</header>
+
+<main>
+  <!-- Reloj -->
+  <div class="clock-card">
+    <div class="clock-time" id="clockTime">--:--:--</div>
+    <div class="clock-date" id="clockDate"></div>
+  </div>
+
+  <!-- Estado actual -->
+  <div class="status-card">
+    <div class="status-dot none" id="statusDot"></div>
+    <div>
+      <div class="status-text" id="statusText">Cargando estado...</div>
+      <div class="status-sub"  id="statusSub"></div>
+    </div>
+  </div>
+
+  <!-- GPS -->
+  <div class="gps-bar gps-wait" id="gpsBar">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+    <span id="gpsText">Obteniendo ubicación GPS...</span>
+  </div>
+
+  <!-- Botones -->
+  <div class="actions">
+    <button class="action-btn btn-checkin" id="btnIn" onclick="mark('CHECK_IN')" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      Marcar Entrada
+    </button>
+    <button class="action-btn btn-checkout" id="btnOut" onclick="mark('CHECK_OUT')" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4 8H8v2h8v2l3-3-3-3v2z"/></svg>
+      Marcar Salida
+    </button>
+  </div>
+
+  <!-- Registros de hoy -->
+  <div class="section-title">Mis marcaciones de hoy</div>
+  <div class="records-card" id="recordsList">
+    <div class="empty-state"><span class="spinner"></span></div>
+  </div>
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Auth ───────────────────────────────────────────────
+  const user = JSON.parse(localStorage.getItem('attendance_user') || 'null');
+  if (!user) { window.location.href = '/index.html'; }
+
+  document.getElementById('headerName').textContent = user.fullName;
+
+  function logout() {
+    localStorage.removeItem('attendance_user');
+    window.location.href = '/index.html';
+  }
+
+  function authHeader() {
+    return { 'Authorization': 'Bearer ' + user.token, 'Content-Type': 'application/json' };
+  }
+
+  // ── Reloj ──────────────────────────────────────────────
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockTime').textContent =
+      now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('clockDate').textContent =
+      now.toLocaleDateString('es-CL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ── GPS ────────────────────────────────────────────────
+  let gpsCoords = null;
+
+  function initGps() {
+    if (!navigator.geolocation) {
+      setGps('err', 'GPS no disponible en este navegador');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setGps('ok', `Ubicación obtenida (±${Math.round(pos.coords.accuracy)} m)`);
+        updateButtons();
+      },
+      err => {
+        setGps('err', 'No se pudo obtener ubicación — activa el GPS');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function setGps(state, msg) {
+    const bar = document.getElementById('gpsBar');
+    const txt = document.getElementById('gpsText');
+    bar.className = 'gps-bar gps-' + state;
+    txt.textContent = msg;
+  }
+
+  // ── Registros ──────────────────────────────────────────
+  let todayRecords = [];
+
+  async function loadRecords() {
+    try {
+      const res = await fetch('/api/attendance/today', { headers: authHeader() });
+      if (res.status === 401) { logout(); return; }
+      todayRecords = await res.json();
+      renderRecords();
+      updateStatus();
+      updateButtons();
+    } catch (e) {
+      document.getElementById('recordsList').innerHTML =
+        '<div class="empty-state">Error al cargar registros</div>';
+    }
+  }
+
+  function renderRecords() {
+    const el = document.getElementById('recordsList');
+    if (!todayRecords.length) {
+      el.innerHTML = '<div class="empty-state">Sin marcaciones hoy</div>';
+      return;
+    }
+    el.innerHTML = todayRecords.map(r => {
+      const t = new Date(r.recordedAt);
+      const hora = t.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      const isIn = r.type === 'CHECK_IN';
+      return `<div class="record-row">
+        <span class="record-badge ${isIn ? 'badge-in' : 'badge-out'}">${isIn ? 'Entrada' : 'Salida'}</span>
+        <div>
+          <div class="record-time">${hora}</div>
+          <div class="record-sub">${t.toLocaleDateString('es-CL')}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function updateStatus() {
+    const dot  = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    const sub  = document.getElementById('statusSub');
+    const hasIn  = todayRecords.some(r => r.type === 'CHECK_IN');
+    const hasOut = todayRecords.some(r => r.type === 'CHECK_OUT');
+
+    if (!hasIn) {
+      dot.className = 'status-dot none';
+      text.textContent = 'Aún no has marcado entrada hoy';
+      sub.textContent  = '';
+    } else if (!hasOut) {
+      dot.className = 'status-dot in';
+      const inRec = todayRecords.find(r => r.type === 'CHECK_IN');
+      const hora = new Date(inRec.recordedAt).toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' });
+      text.textContent = 'Estás dentro — entrada a las ' + hora;
+      sub.textContent  = 'Recuerda marcar salida al terminar';
+    } else {
+      dot.className = 'status-dot out';
+      text.textContent = 'Turno completado';
+      sub.textContent  = 'Entrada y salida registradas';
+    }
+  }
+
+  function updateButtons() {
+    const hasIn  = todayRecords.some(r => r.type === 'CHECK_IN');
+    const hasOut = todayRecords.some(r => r.type === 'CHECK_OUT');
+    const hasGps = !!gpsCoords;
+
+    document.getElementById('btnIn').disabled  = !hasGps || hasIn;
+    document.getElementById('btnOut').disabled = !hasGps || !hasIn || hasOut;
+  }
+
+  // ── Marcar ─────────────────────────────────────────────
+  async function mark(type) {
+    if (!gpsCoords) { showToast('Activa el GPS primero', 'red'); return; }
+
+    const btnIn  = document.getElementById('btnIn');
+    const btnOut = document.getElementById('btnOut');
+    btnIn.disabled = btnOut.disabled = true;
+
+    try {
+      // Obtener QR token actual
+      const qrRes = await fetch('/api/qr/current');
+      const { token: qrToken } = await qrRes.json();
+
+      const res = await fetch('/api/attendance', {
+        method: 'POST',
+        headers: authHeader(),
+        body: JSON.stringify({
+          type,
+          latitude:  gpsCoords.lat,
+          longitude: gpsCoords.lng,
+          qrToken
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || 'Error al marcar asistencia');
+      }
+
+      showToast(type === 'CHECK_IN' ? '✓ Entrada registrada' : '✓ Salida registrada', 'green');
+      await loadRecords();
+
+    } catch (err) {
+      showToast(err.message, 'red');
+      updateButtons();
+    }
+  }
+
+  // ── Toast ──────────────────────────────────────────────
+  function showToast(msg, color = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + color;
+    setTimeout(() => { t.className = 'toast'; }, 3500);
+  }
+
+  // ── Init ───────────────────────────────────────────────
+  loadRecords();
+  initGps();
+</script>
+</body>
+</html>

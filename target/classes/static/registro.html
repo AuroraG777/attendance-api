@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Registrar Asistencia</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f, #2563eb);
+      color: white;
+      padding: 24px 20px 32px;
+      text-align: center;
+    }
+    header h1 { font-size: 22px; font-weight: 800; }
+    header p  { font-size: 14px; opacity: .7; margin-top: 6px; }
+
+    main {
+      flex: 1;
+      padding: 0 16px 40px;
+      max-width: 480px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.09);
+      margin-top: -16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    /* ── Select / dropdown ── */
+    .select-wrap {
+      position: relative;
+    }
+    .select-wrap::after {
+      content: '▾';
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    select {
+      width: 100%;
+      padding: 16px 44px 16px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 18px;
+      color: #1e293b;
+      background: white;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color .15s;
+      font-weight: 600;
+    }
+    select:focus { border-color: #2563eb; }
+    select:disabled { opacity: .5; cursor: not-allowed; }
+    select option[value=""] { color: #94a3b8; font-weight: 400; }
+
+    /* ── Loading state ── */
+    .loading-msg {
+      font-size: 14px;
+      color: #64748b;
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin: 22px 0 18px;
+    }
+
+    /* ── Buttons ── */
+    .btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .mark-btn {
+      padding: 22px 12px 18px;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform .1s, opacity .15s;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .mark-btn:active   { transform: scale(.95); }
+    .mark-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+    .mark-btn svg { width: 36px; height: 36px; }
+
+    .btn-in  { background: #dcfce7; color: #15803d; box-shadow: 0 6px 16px rgba(22,163,74,.18); }
+    .btn-out { background: #fee2e2; color: #b91c1c; box-shadow: 0 6px 16px rgba(220,38,38,.18); }
+
+    /* ── Error box ── */
+    .err-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      margin-top: 16px;
+      display: none;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ── Resultado ── */
+    .result {
+      display: none;
+      text-align: center;
+      padding: 8px 0;
+    }
+    .result-icon  { font-size: 72px; margin-bottom: 14px; }
+    .result-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .result-name  { font-size: 20px; font-weight: 700; color: #2563eb; margin-bottom: 6px; }
+    .result-time  { font-size: 15px; color: #64748b; margin-bottom: 28px; }
+    .result-green .result-title { color: #15803d; }
+    .result-red   .result-title { color: #b91c1c; }
+
+    .back-btn {
+      padding: 16px 28px;
+      background: #1e3a5f;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .back-btn:active { background: #2563eb; }
+
+    /* ── QR expirado ── */
+    .expired { text-align: center; padding: 32px 16px; }
+    .expired-icon { font-size: 52px; margin-bottom: 16px; }
+    .expired h2   { font-size: 22px; font-weight: 800; color: #1e293b; margin-bottom: 10px; }
+    .expired p    { font-size: 15px; color: #64748b; line-height: 1.6; }
+
+    /* ── Sin empleadas configuradas ── */
+    .no-employees { text-align: center; padding: 24px 0; }
+    .no-employees p { font-size: 14px; color: #64748b; line-height: 1.6; }
+
+    .spinner {
+      display: inline-block;
+      width: 22px; height: 22px;
+      border: 3px solid rgba(0,0,0,.1);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Marcar Asistencia</h1>
+  <p>Selecciona tu nombre y toca Entrada o Salida</p>
+</header>
+
+<main>
+
+  <!-- QR expirado o sin código -->
+  <div class="card" id="expiredCard" style="display:none">
+    <div class="expired">
+      <div class="expired-icon">⏱️</div>
+      <h2>Código QR expirado</h2>
+      <p>Este enlace ya no es válido.<br>Escanea el QR de la pantalla del local para obtener uno nuevo.</p>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <div class="card" id="formCard">
+
+    <label class="field-label" for="employeeSelect">¿Quién eres?</label>
+
+    <!-- Estado: cargando -->
+    <div class="loading-msg" id="loadingMsg">Cargando lista...</div>
+
+    <!-- Sin empleadas configuradas -->
+    <div class="no-employees" id="noEmployeesMsg" style="display:none">
+      <p>No hay empleadas registradas aún.<br>El administrador debe agregar empleadas desde el panel admin.</p>
+    </div>
+
+    <!-- Dropdown -->
+    <div class="select-wrap" id="selectWrap" style="display:none">
+      <select id="employeeSelect">
+        <option value="">— Selecciona tu nombre —</option>
+      </select>
+    </div>
+
+    <div class="divider">¿Qué estás marcando?</div>
+
+    <div class="btns">
+      <button class="mark-btn btn-in" id="btnIn" onclick="mark('CHECK_IN')" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/>
+        </svg>
+        Entrada
+      </button>
+      <button class="mark-btn btn-out" id="btnOut" onclick="mark('CHECK_OUT')" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L13.67 11H3v2h10.67zM19 3H5c-1.1 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+        </svg>
+        Salida
+      </button>
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+
+  </div>
+
+  <!-- Resultado -->
+  <div class="card result" id="resultCard">
+    <div class="result-icon"  id="resultIcon"></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-name"  id="resultName"></div>
+    <div class="result-time"  id="resultTime"></div>
+    <button class="back-btn" onclick="resetForm()">← Otra marcación</button>
+  </div>
+
+</main>
+
+<script>
+  // ── Código QR desde la URL (?codigo=XXXX) ────────────────
+  const params  = new URLSearchParams(window.location.search);
+  const qrToken = params.get('codigo');
+
+  if (!qrToken) {
+    document.getElementById('expiredCard').style.display = 'block';
+    document.getElementById('formCard').style.display    = 'none';
+  } else {
+    loadEmployees();
+  }
+
+  // ── Cargar lista de empleadas ─────────────────────────────
+  async function loadEmployees() {
+    try {
+      const res  = await fetch('/api/attendance/employees');
+      const list = await res.json();
+
+      document.getElementById('loadingMsg').style.display = 'none';
+
+      if (!list.length) {
+        document.getElementById('noEmployeesMsg').style.display = 'block';
+        return;
+      }
+
+      // Poblar el dropdown
+      const sel = document.getElementById('employeeSelect');
+      list.forEach(emp => {
+        const opt    = document.createElement('option');
+        opt.value    = emp.fullName;
+        opt.textContent = emp.fullName;
+        sel.appendChild(opt);
+      });
+
+      // Restaurar selección previa del mismo dispositivo
+      const saved = localStorage.getItem('registro_empleada');
+      if (saved && list.some(e => e.fullName === saved)) {
+        sel.value = saved;
+      }
+
+      sel.addEventListener('change', () => {
+        localStorage.setItem('registro_empleada', sel.value);
+        updateButtons();
+      });
+
+      document.getElementById('selectWrap').style.display = 'block';
+      updateButtons();
+
+    } catch (e) {
+      document.getElementById('loadingMsg').textContent = 'Error al cargar la lista. Recarga la página.';
+    }
+  }
+
+  function updateButtons() {
+    const hasSelection = document.getElementById('employeeSelect').value !== '';
+    document.getElementById('btnIn').disabled  = !hasSelection;
+    document.getElementById('btnOut').disabled = !hasSelection;
+  }
+
+  // ── GPS opcional ─────────────────────────────────────────
+  let gpsCoords = null;
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => { gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; },
+      ()  => { /* sin GPS: se envía null */ },
+      { enableHighAccuracy: true, timeout: 6000 }
+    );
+  }
+
+  // ── Marcar ────────────────────────────────────────────────
+  async function mark(type) {
+    const sel    = document.getElementById('employeeSelect');
+    const nombre = sel.value;
+    const errBox = document.getElementById('errBox');
+    errBox.style.display = 'none';
+
+    if (!nombre) {
+      errBox.textContent = 'Selecciona tu nombre de la lista.';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    const btnIn  = document.getElementById('btnIn');
+    const btnOut = document.getElementById('btnOut');
+    btnIn.disabled = btnOut.disabled = true;
+    btnIn.innerHTML  = '<span class="spinner"></span>';
+    btnOut.innerHTML = '<span class="spinner"></span>';
+
+    try {
+      const res = await fetch('/api/attendance/quick', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employeeName: nombre,
+          type,
+          latitude:  gpsCoords ? gpsCoords.lat : null,
+          longitude: gpsCoords ? gpsCoords.lng : null,
+          qrToken
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        // QR expirado → mostrar pantalla de expirado
+        if (data.message && data.message.includes('QR')) {
+          document.getElementById('formCard').style.display    = 'none';
+          document.getElementById('expiredCard').style.display = 'block';
+          return;
+        }
+        throw new Error(data.message || 'Error al registrar. Intenta de nuevo.');
+      }
+
+      showResult(type, data);
+
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = 'block';
+      restoreButtons();
+    }
+  }
+
+  function showResult(type, data) {
+    const isIn  = type === 'CHECK_IN';
+    const dt    = new Date(data.recordedAt);
+    const hora  = dt.toLocaleTimeString('es-CL',  { hour: '2-digit', minute: '2-digit' });
+    const fecha = dt.toLocaleDateString('es-CL',   { weekday: 'long', day: 'numeric', month: 'long' });
+
+    document.getElementById('resultIcon').textContent  = isIn ? '✅' : '👋';
+    document.getElementById('resultTitle').textContent = isIn ? '¡Entrada registrada!' : '¡Hasta mañana!';
+    document.getElementById('resultName').textContent  = data.fullName;
+    document.getElementById('resultTime').textContent  = hora + ' · ' + fecha;
+
+    const rc = document.getElementById('resultCard');
+    rc.className     = 'card result result-' + (isIn ? 'green' : 'red');
+    rc.style.display = 'block';
+    document.getElementById('formCard').style.display = 'none';
+  }
+
+  function resetForm() {
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('formCard').style.display   = 'block';
+    document.getElementById('employeeSelect').value     = '';
+    document.getElementById('errBox').style.display     = 'none';
+    updateButtons();
+  }
+
+  function restoreButtons() {
+    const btnIn  = document.getElementById('btnIn');
+    const btnOut = document.getElementById('btnOut');
+    const hasSelection = document.getElementById('employeeSelect').value !== '';
+    btnIn.disabled = btnOut.disabled = !hasSelection;
+    btnIn.innerHTML  = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>Entrada`;
+    btnOut.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L13.67 11H3v2h10.67zM19 3H5c-1.1 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>Salida`;
+  }
+</script>
+</body>
+</html>

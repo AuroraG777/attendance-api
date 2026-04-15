@@ -1,0 +1,39 @@
+version: '3.9'
+
+services:
+
+  # ─── Base de datos ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: attendance_db
+    environment:
+      POSTGRES_DB:       attendance_db
+      POSTGRES_USER:     attendance_user
+      POSTGRES_PASSWORD: attendance_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U attendance_user -d attendance_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Aplicación Spring Boot (descomentar en fase de deploy) ────
+  # app:
+  #   build: .
+  #   container_name: attendance_api
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/attendance_db
+  #     SPRING_DATASOURCE_USERNAME: attendance_user
+  #     SPRING_DATASOURCE_PASSWORD: attendance_pass
+  #     APP_JWT_SECRET: cambia_esto_en_produccion_minimo_32_chars!!
+  #   ports:
+  #     - "8080:8080"
+
+volumes:
+  postgres_data:
