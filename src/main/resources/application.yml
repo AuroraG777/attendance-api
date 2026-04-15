@@ -1,8 +1,10 @@
 spring:
   datasource:
-    url:             jdbc:postgresql://localhost:5432/attendance_db
-    username:        attendance_user
-    password:        attendance_pass
+    # Railway sobreescribe estas vars con SPRING_DATASOURCE_URL, etc.
+    # Para desarrollo local siguen funcionando con docker-compose.
+    url:             ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/attendance_db}
+    username:        ${SPRING_DATASOURCE_USERNAME:attendance_user}
+    password:        ${SPRING_DATASOURCE_PASSWORD:attendance_pass}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -21,8 +23,7 @@ spring:
 # ─── Configuración JWT propia de la app ─────────────────────────
 app:
   jwt:
-    # IMPORTANTE: cambiar en producción. Mínimo 32 caracteres para HMAC-SHA256.
-    secret:         mi_clave_super_secreta_para_jwt_minimo_32_chars
+    secret:         ${APP_JWT_SECRET:mi_clave_super_secreta_para_jwt_minimo_32_chars}
     expiration-ms:  86400000   # 24 horas en milisegundos
 
   # Hora de inicio del turno para calcular atrasos (se puede mover a app_config)

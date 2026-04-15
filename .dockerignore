@@ -1,0 +1,20 @@
+# Carpeta de compilación local — el Dockerfile la genera desde cero
+target/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.DS_Store
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Variables de entorno locales (nunca al contenedor)
+.env
+.env.*
