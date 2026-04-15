@@ -32,7 +32,7 @@ app:
     minute: 0
 
 server:
-  port: 8080
+  port: ${PORT:8080}   # Railway inyecta $PORT; local usa 8080
 
 # Habilitar CORS para el frontend en desarrollo
 spring.mvc.cors:
